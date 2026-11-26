@@ -76,8 +76,8 @@ O sistema adota autenticação **Stateless** com JWT e controle de permissões b
   - Exclusão de registros.
 - **Defesa em Profundidade de Dados Sensíveis:**
   - O campo `senha` no `UsuarioModel` utiliza `@JsonProperty(access = Access.WRITE_ONLY)`, impedindo vazamento de hashes criptográficos.
-  - O retorno de dados de usuários é encapsulado em **`UsuarioResponseDto`**, ocultando dados internos e expondo apenas informações seguras.
-  - As matrículas são retornadas como **`MatriculaResponseDto`** (apenas id/nome do usuário e id/título do curso), evitando expor os dados completos do usuário.
+  - O retorno de dados de usuários é encapsulado em **`UsuarioResponseDTO`**, ocultando dados internos e expondo apenas informações seguras.
+  - As matrículas são retornadas como **`MatriculaResponseDTO`** (apenas id/nome do usuário e id/título do curso), evitando expor os dados completos do usuário.
   - Os getters internos do Spring Security em `UsuarioModel` (`getPassword`, `getAuthorities` etc.) usam `@JsonIgnore`, então não aparecem em respostas nem no Swagger.
 - **Usuário desativado:** com a senha errada o login responde `401 E-mail ou senha inválidos` (não revela que a conta existe); com a senha certa responde `403 Usuário desativado`. Tokens já emitidos param de funcionar na hora (`401`), pois o `SecurityFilter` confere no banco a cada requisição se o usuário ainda existe e está ativo.
 
@@ -114,7 +114,7 @@ O cache é armazenado no **Redis** (`spring.cache.type=redis`) com expiração d
   - `@Cacheable("tipousuario")`: Tipos de usuário.
 - **Invalidação Automática (`@CacheEvict`):**
   - Toda operação de escrita (`save`, `update`, `delete`, `patch`) limpa a respectiva região com `allEntries = true`, garantindo consistência imediata dos dados.
-- **Cache em DTO:** os caches de cursos e matrículas guardam `CursoResponseDto` e `MatriculaResponseDto` em vez das entidades, pois relacionamentos *lazy* do Hibernate não podem ser carregados depois de lidos do Redis.
+- **Cache em DTO:** os caches de cursos e matrículas guardam `CursoResponseDTO` e `MatriculaResponseDTO` em vez das entidades, pois relacionamentos *lazy* do Hibernate não podem ser carregados depois de lidos do Redis.
 - **Dados copiados entre caches:** a matrícula em cache guarda o título do curso e o nome do usuário, então alterar ou excluir um curso ou usuário também limpa o cache `matriculas`.
 - Ao mudar o formato de um objeto em cache, limpe o Redis (`redis-cli FLUSHALL`) antes de subir a nova versão, ou aguarde o TTL de 10 minutos.
 
