@@ -7,11 +7,11 @@ public record InstrumentoResponseDTO(
         String nome,
         String descricao
 ) implements Serializable {
-    public InstrumentoResponseDTO(InstrumentoModel instrumentoModel) {
+    public InstrumentoResponseDTO(Instrumento instrumento) {
         this(
-                instrumentoModel.getIdInstrumento(),
-                instrumentoModel.getNome(),
-                instrumentoModel.getDescricao()
+                instrumento.getIdInstrumento(),
+                instrumento.getNome(),
+                instrumento.getDescricao()
         );
     }
 }

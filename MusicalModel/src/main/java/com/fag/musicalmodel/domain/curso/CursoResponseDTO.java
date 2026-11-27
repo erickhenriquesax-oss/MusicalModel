@@ -1,6 +1,6 @@
 package com.fag.musicalmodel.domain.curso;
 
-import com.fag.musicalmodel.domain.instrumento.InstrumentoModel;
+import com.fag.musicalmodel.domain.instrumento.Instrumento;
 
 import java.io.Serializable;
 
@@ -14,7 +14,7 @@ public record CursoResponseDTO(
         Long idInstrumento,
         String nomeInstrumento
 ) implements Serializable {
-    public CursoResponseDTO(CursoModel curso) {
+    public CursoResponseDTO(Curso curso) {
         this(
                 curso.getIdCurso(),
                 curso.getTitulo(),
@@ -22,12 +22,12 @@ public record CursoResponseDTO(
                 curso.getDuracao(),
                 curso.getConteudo(),
                 curso.isAtivo(),
-                idInstrumento(curso.getInstrumentoModel()),
-                curso.getInstrumentoModel() != null ? curso.getInstrumentoModel().getNome() : null
+                idInstrumento(curso.getInstrumento()),
+                curso.getInstrumento() != null ? curso.getInstrumento().getNome() : null
         );
     }
 
-    private static Long idInstrumento(InstrumentoModel instrumento) {
+    private static Long idInstrumento(Instrumento instrumento) {
         return instrumento != null ? instrumento.getIdInstrumento() : null;
     }
 }

@@ -32,14 +32,14 @@ flowchart LR
 
 ### Como os Nós de Áudio se conectam com o Modelo de Dados:
 1. **`AudioContext`**: O grafo principal que processa o áudio em tempo real na thread de áudio do navegador.
-2. **Canais da Mesa (`CanalModel`)**:
+2. **Canais da Mesa (`Canal`)**:
    - Cada canal representa uma trilha sonora independente (microfone, teclado, guitarra, bateria, etc.).
    - **Equalização (EQ de 3 Bandas):**
      - **Grave (Bass):** Manipulado por um `BiquadFilterNode` configurado como `lowshelf` (frequências em torno de 100 Hz – 250 Hz).
      - **Médio (Mid):** Manipulado por um `BiquadFilterNode` configurado como `peaking` (frequências em torno de 1 kHz – 2.5 kHz).
      - **Agudo (Treble):** Manipulado por um `BiquadFilterNode` configurado como `highshelf` (frequências acima de 4 kHz – 8 kHz).
    - **Volume do Canal:** Controlado por um `GainNode` dedicado ligado aos faders da interface.
-3. **Volume Master (`SimuladorModel`)**:
+3. **Volume Master (`Simulador`)**:
    - Um nó mestre (`GainNode`) que soma todos os canais e aplica o `volume_master` antes de enviar o sinal para os alto-falantes (`audioContext.destination`).
 ---
 
@@ -75,10 +75,10 @@ O sistema adota autenticação **Stateless** com JWT e controle de permissões b
   - Cadastro, alteração e exclusão de cursos e instrumentos.
   - Exclusão de registros.
 - **Defesa em Profundidade de Dados Sensíveis:**
-  - O campo `senha` no `UsuarioModel` utiliza `@JsonProperty(access = Access.WRITE_ONLY)`, impedindo vazamento de hashes criptográficos.
+  - O campo `senha` no `Usuario` utiliza `@JsonProperty(access = Access.WRITE_ONLY)`, impedindo vazamento de hashes criptográficos.
   - O retorno de dados de usuários é encapsulado em **`UsuarioResponseDTO`**, ocultando dados internos e expondo apenas informações seguras.
   - As matrículas são retornadas como **`MatriculaResponseDTO`** (apenas id/nome do usuário e id/título do curso), evitando expor os dados completos do usuário.
-  - Os getters internos do Spring Security em `UsuarioModel` (`getPassword`, `getAuthorities` etc.) usam `@JsonIgnore`, então não aparecem em respostas nem no Swagger.
+  - Os getters internos do Spring Security em `Usuario` (`getPassword`, `getAuthorities` etc.) usam `@JsonIgnore`, então não aparecem em respostas nem no Swagger.
 - **Usuário desativado:** com a senha errada o login responde `401 E-mail ou senha inválidos` (não revela que a conta existe); com a senha certa responde `403 Usuário desativado`. Tokens já emitidos param de funcionar na hora (`401`), pois o `SecurityFilter` confere no banco a cada requisição se o usuário ainda existe e está ativo.
 
 ### Tratamento de Erros

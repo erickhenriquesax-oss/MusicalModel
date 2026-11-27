@@ -4,7 +4,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.fag.musicalmodel.domain.usuario.UsuarioModel;
+import com.fag.musicalmodel.domain.usuario.Usuario;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -17,10 +17,10 @@ public class TokenConfig {
     @Value("${api.security.token.secret}")
     private String token;
 
-    public String generateToken(UsuarioModel usuario) {
+    public String generateToken(Usuario usuario) {
 
         Algorithm algorithm = Algorithm.HMAC256(token);
-        String role = (usuario.getUserRole() != null) ? usuario.getUserRole().getAuthority() : null;
+        String role = (usuario.getTipo_usuario() != null) ? usuario.getTipo_usuario().getAuthority() : null;
 
         var jwtBuilder = JWT.create()
                 .withClaim("idUsuario", usuario.getIdUsuario())

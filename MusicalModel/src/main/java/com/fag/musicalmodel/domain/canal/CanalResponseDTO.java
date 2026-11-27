@@ -11,14 +11,14 @@ public record CanalResponseDTO(
         Integer volume
 ) implements Serializable {
 
-    public CanalResponseDTO(CanalModel canalModel) {
+    public CanalResponseDTO(Canal canal) {
         this(
-                canalModel.getIdCanal(),
-                canalModel.getNome(),
-                canalModel.getAgudo(),
-                canalModel.getMedio(),
-                canalModel.getGrave(),
-                canalModel.getVolume()
+                canal.getIdCanal(),
+                canal.getNome(),
+                canal.getAgudo(),
+                canal.getMedio(),
+                canal.getGrave(),
+                canal.getVolume()
         );
     }
 }

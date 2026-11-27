@@ -1,7 +1,7 @@
 package com.fag.musicalmodel.infrastructure.config;
 
 
-import com.fag.musicalmodel.adapters.outbound.repository.UsuarioRepository;
+import com.fag.musicalmodel.adapters.outbound.repository.JpaUsuarioRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,7 +27,7 @@ public class SecurityFilter extends OncePerRequestFilter {
     private TokenConfig tokenConfig;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private JpaUsuarioRepository jpaUsuarioRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -39,7 +39,7 @@ public class SecurityFilter extends OncePerRequestFilter {
 
                 JWTUserData user = optUser.get();
 
-                if (user.userId() == null || !usuarioRepository.existsByIdUsuarioAndAtivoTrue(user.userId())) {
+                if (user.userId() == null || !jpaUsuarioRepository.existsByIdUsuarioAndAtivoTrue(user.userId())) {
                     RespostaErro.escrever(response, HttpStatus.UNAUTHORIZED, "Usuário desativado ou inexistente");
                     return;
                 }

@@ -3,7 +3,7 @@ package com.fag.musicalmodel.adapters.inbound.controller;
 
 import com.fag.musicalmodel.domain.curso.CursoRequestDTO;
 import com.fag.musicalmodel.domain.curso.CursoResponseDTO;
-import com.fag.musicalmodel.infrastructure.config.exception.BusinessException;
+import com.fag.musicalmodel.infrastructure.exception.BusinessException;
 import com.fag.musicalmodel.application.service.CursoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;

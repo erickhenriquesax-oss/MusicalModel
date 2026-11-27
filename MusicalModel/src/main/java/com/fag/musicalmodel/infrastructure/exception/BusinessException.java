@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.infrastructure.config.exception;
+package com.fag.musicalmodel.infrastructure.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

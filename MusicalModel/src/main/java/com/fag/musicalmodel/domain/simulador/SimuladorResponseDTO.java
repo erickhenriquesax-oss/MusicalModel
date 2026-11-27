@@ -11,11 +11,11 @@ public record SimuladorResponseDTO(
         List<CanalResponseDTO> canais
 ) implements Serializable {
 
-    public SimuladorResponseDTO(SimuladorModel simuladorModel) {
+    public SimuladorResponseDTO(Simulador simulador) {
         this(
-                simuladorModel.getIdSimulador(),
-                simuladorModel.getVolume_master(),
-                simuladorModel.getCanalModel().stream().map(CanalResponseDTO::new).toList()
+                simulador.getIdSimulador(),
+                simulador.getVolumeMaster(),
+                simulador.getCanais().stream().map(CanalResponseDTO::new).toList()
         );
     }
 }

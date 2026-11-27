@@ -1,7 +1,7 @@
 package com.fag.musicalmodel.infrastructure.config;
 
-import com.fag.musicalmodel.infrastructure.config.exception.BusinessException;
-import com.fag.musicalmodel.infrastructure.config.exception.ResourceNotFoundException;
+import com.fag.musicalmodel.infrastructure.exception.BusinessException;
+import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.NestedExceptionUtils;

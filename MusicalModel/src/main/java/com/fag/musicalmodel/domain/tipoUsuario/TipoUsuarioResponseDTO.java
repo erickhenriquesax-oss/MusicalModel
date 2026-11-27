@@ -7,10 +7,10 @@ public record TipoUsuarioResponseDTO(
         String descricao
 ) implements Serializable {
 
-    public TipoUsuarioResponseDTO(TipoUsuarioModel tipoUsuarioModel) {
+    public TipoUsuarioResponseDTO(UserRole tipoUsuario) {
         this(
-                tipoUsuarioModel.getIdTipoUsuario(),
-                tipoUsuarioModel.getDescricao()
+                tipoUsuario.getCodigo(),
+                tipoUsuario.name()
         );
     }
 }

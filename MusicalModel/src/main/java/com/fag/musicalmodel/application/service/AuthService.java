@@ -1,6 +1,6 @@
 package com.fag.musicalmodel.application.service;
 
-import com.fag.musicalmodel.adapters.outbound.repository.UsuarioRepository;
+import com.fag.musicalmodel.adapters.outbound.repository.JpaUsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -13,12 +13,12 @@ import java.util.Locale;
 public class AuthService implements UserDetailsService {
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private JpaUsuarioRepository jpaUsuarioRepository;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         String email = username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
-        return usuarioRepository.findUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException(username));
+        return jpaUsuarioRepository.findUserByEmail(email).orElseThrow(() -> new UsernameNotFoundException(username));
     }
 
 

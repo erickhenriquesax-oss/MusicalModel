@@ -10,14 +10,14 @@ public record MatriculaResponseDTO(
         Long idCurso,
         String tituloCurso
 ) implements Serializable {
-    public MatriculaResponseDTO(MatriculaModel matricula) {
+    public MatriculaResponseDTO(Matricula matricula) {
         this(
                 matricula.getIdMatricula(),
                 matricula.getStatus(),
-                matricula.getUsuarioModel().getIdUsuario(),
-                matricula.getUsuarioModel().getNome(),
-                matricula.getCursoModel().getIdCurso(),
-                matricula.getCursoModel().getTitulo()
+                matricula.getUsuario().getIdUsuario(),
+                matricula.getUsuario().getNome(),
+                matricula.getCurso().getIdCurso(),
+                matricula.getCurso().getTitulo()
         );
     }
 }

@@ -18,7 +18,7 @@ public record UsuarioResponseDTO(
         Long idInstrumento,
         String instrumentoNome
 ) {
-    public UsuarioResponseDTO(UsuarioModel usuario) {
+    public UsuarioResponseDTO(Usuario usuario) {
         this(
                 usuario.getIdUsuario(),
                 usuario.getNome(),
@@ -32,10 +32,10 @@ public record UsuarioResponseDTO(
                 usuario.getNumero(),
                 usuario.getComplemento(),
                 usuario.getTelefone(),
-                usuario.getTipo_usuario() != null ? usuario.getTipo_usuario().getIdTipoUsuario() : null,
-                usuario.getTipo_usuario() != null ? usuario.getTipo_usuario().getDescricao() : null,
-                usuario.getInstrumentoModel() != null ? usuario.getInstrumentoModel().getIdInstrumento() : null,
-                usuario.getInstrumentoModel() != null ? usuario.getInstrumentoModel().getNome() : null
+                usuario.getTipo_usuario() != null ? usuario.getTipo_usuario().getCodigo() : null,
+                usuario.getTipo_usuario() != null ? usuario.getTipo_usuario().name() : null,
+                usuario.getInstrumento() != null ? usuario.getInstrumento().getIdInstrumento() : null,
+                usuario.getInstrumento() != null ? usuario.getInstrumento().getNome() : null
         );
     }
 }

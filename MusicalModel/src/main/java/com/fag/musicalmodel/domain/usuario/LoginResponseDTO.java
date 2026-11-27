@@ -8,14 +8,14 @@ public record LoginResponseDTO(
         Long idInstrumento,
         String nomeInstrumento
 ) {
-    public LoginResponseDTO(String token, UsuarioModel usuario) {
+    public LoginResponseDTO(String token, Usuario usuario) {
         this(
                 token,
                 usuario.getIdUsuario(),
                 usuario.getNome(),
-                usuario.getUserRole() != null ? usuario.getUserRole().name() : null,
-                usuario.getInstrumentoModel() != null ? usuario.getInstrumentoModel().getIdInstrumento() : null,
-                usuario.getInstrumentoModel() != null ? usuario.getInstrumentoModel().getNome() : null
+                usuario.getTipo_usuario() != null ? usuario.getTipo_usuario().name() : null,
+                usuario.getInstrumento() != null ? usuario.getInstrumento().getIdInstrumento() : null,
+                usuario.getInstrumento() != null ? usuario.getInstrumento().getNome() : null
         );
     }
 }

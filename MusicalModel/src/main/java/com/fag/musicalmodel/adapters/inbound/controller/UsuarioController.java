@@ -6,9 +6,9 @@ import com.fag.musicalmodel.domain.usuario.LoginDTO;
 import com.fag.musicalmodel.domain.usuario.UsuarioRequestDTO;
 import com.fag.musicalmodel.domain.usuario.LoginResponseDTO;
 import com.fag.musicalmodel.domain.usuario.UsuarioResponseDTO;
-import com.fag.musicalmodel.infrastructure.config.exception.BusinessException;
-import com.fag.musicalmodel.domain.usuario.UsuarioModel;
-import com.fag.musicalmodel.adapters.outbound.repository.UsuarioRepository;
+import com.fag.musicalmodel.infrastructure.exception.BusinessException;
+import com.fag.musicalmodel.domain.usuario.Usuario;
+import com.fag.musicalmodel.adapters.outbound.repository.JpaUsuarioRepository;
 import com.fag.musicalmodel.application.service.UsuarioService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -44,7 +44,7 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    private JpaUsuarioRepository jpaUsuarioRepository;
 
     @Autowired
     private PasswordEncoder encoder;
@@ -69,7 +69,7 @@ public class UsuarioController {
         UsernamePasswordAuthenticationToken usuarioAndSenha = new UsernamePasswordAuthenticationToken(loginDto.email().trim().toLowerCase(Locale.ROOT), loginDto.senha());
         Authentication authentication = authenticationManager.authenticate(usuarioAndSenha);
 
-        UsuarioModel usuario = (UsuarioModel) authentication.getPrincipal();
+        Usuario usuario = (Usuario) authentication.getPrincipal();
         if (!usuario.isAtivo()) {
             throw new DisabledException("Usuário desativado");
         }
@@ -117,7 +117,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "409", description = "E-mail ou CPF já cadastrado")
     })
     public ResponseEntity<UsuarioResponseDTO> saveUsuario(@Valid @RequestBody UsuarioRequestDTO usuarioRequestDto) {
-        UsuarioModel usuarioSalvo = usuarioService.saveUsuario(usuarioRequestDto);
+        Usuario usuarioSalvo = usuarioService.saveUsuario(usuarioRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(new UsuarioResponseDTO(usuarioSalvo));
     }
 
@@ -132,7 +132,7 @@ public class UsuarioController {
     })
     public ResponseEntity<UsuarioResponseDTO> updateUsuario(@PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO usuarioRequestDto,
                                                             @AuthenticationPrincipal JWTUserData solicitante) {
-        UsuarioModel usuarioAtualizado = usuarioService.updateUsuario(id, usuarioRequestDto, solicitante);
+        Usuario usuarioAtualizado = usuarioService.updateUsuario(id, usuarioRequestDto, solicitante);
         return ResponseEntity.ok(new UsuarioResponseDTO(usuarioAtualizado));
     }
 

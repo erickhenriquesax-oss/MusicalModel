@@ -1,11 +1,14 @@
 package com.fag.musicalmodel.application.service;
 
-import com.fag.musicalmodel.infrastructure.config.exception.ResourceNotFoundException;
-import com.fag.musicalmodel.domain.canal.CanalModel;
-import com.fag.musicalmodel.domain.simulador.SimuladorModel;
+import com.fag.musicalmodel.adapters.outbound.entities.JpaCanalEntity;
+import com.fag.musicalmodel.adapters.outbound.entities.JpaSimuladorEntity;
+import com.fag.musicalmodel.adapters.outbound.entities.JpaUsuarioEntity;
+import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
+import com.fag.musicalmodel.domain.canal.Canal;
+import com.fag.musicalmodel.domain.simulador.Simulador;
 import com.fag.musicalmodel.domain.simulador.SimuladorResponseDTO;
-import com.fag.musicalmodel.domain.usuario.UsuarioModel;
-import com.fag.musicalmodel.adapters.outbound.repository.SimuladorRepository;
+import com.fag.musicalmodel.domain.usuario.Usuario;
+import com.fag.musicalmodel.adapters.outbound.repository.JpaSimuladorRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -16,46 +19,46 @@ public class SimuladorService {
 
     public static final int VOLUME_MASTER_PADRAO = 80;
 
-    private final SimuladorRepository simuladorRepository;
+    private final JpaSimuladorRepository jpaSimuladorRepository;
     private final CanalService canalService;
 
-    public SimuladorService(SimuladorRepository simuladorRepository, CanalService canalService) {
-        this.simuladorRepository = simuladorRepository;
+    public SimuladorService(JpaSimuladorRepository jpaSimuladorRepository, CanalService canalService) {
+        this.jpaSimuladorRepository = jpaSimuladorRepository;
         this.canalService = canalService;
     }
 
     @Transactional
-    public SimuladorModel criarSimulador(UsuarioModel usuario) {
-        SimuladorModel simulador = new SimuladorModel();
+    public JpaSimuladorEntity criarSimulador(JpaUsuarioEntity usuario) {
+        JpaSimuladorEntity simulador = new JpaSimuladorEntity();
         simulador.setVolume_master(VOLUME_MASTER_PADRAO);
-        simulador.setUsuarioModel(usuario);
-        simulador = simuladorRepository.save(simulador);
+        simulador.setUsuario(usuario);
+        simulador = jpaSimuladorRepository.save(simulador);
 
-        List<CanalModel> canais = canalService.criarCanaisPadrao(simulador);
-        simulador.getCanalModel().addAll(canais);
+        List<JpaCanalEntity> canais = canalService.criarCanaisPadrao(simulador);
+        simulador.getCanal().addAll(canais);
         return simulador;
     }
 
     @Transactional
     public SimuladorResponseDTO getSimuladorByUsuarioModel_IdUsuario(Long idUsuario) {
-        return simuladorRepository.findByUsuarioModel_IdUsuario(idUsuario)
+        return jpaSimuladorRepository.findByUsuario_IdUsuario(idUsuario)
                 .map(SimuladorResponseDTO::new)
                 .orElseThrow(() -> new ResourceNotFoundException("Simulador não encontrado para o usuário: " + idUsuario));
     }
 
     @Transactional
     public void deleteSimulador(Long id){
-        if (!simuladorRepository.existsById(id)) {
+        if (!jpaSimuladorRepository.existsById(id)) {
             throw new ResourceNotFoundException("Simulador não encontrado: " + id);
         }
-        simuladorRepository.deleteById(id);
+        jpaSimuladorRepository.deleteById(id);
     }
 
     @Transactional
     public SimuladorResponseDTO updateVolumeMaster(Long idSimulador, Integer volumeMaster) {
-        SimuladorModel simulador = simuladorRepository.findById(idSimulador)
+        JpaSimuladorEntity simulador = jpaSimuladorRepository.findById(idSimulador)
                 .orElseThrow(() -> new ResourceNotFoundException("Simulador não encontrado: " + idSimulador));
         simulador.setVolume_master(volumeMaster);
-        return new SimuladorResponseDTO(simuladorRepository.save(simulador));
+        return new SimuladorResponseDTO(jpaSimuladorRepository.save(simulador));
     }
 }

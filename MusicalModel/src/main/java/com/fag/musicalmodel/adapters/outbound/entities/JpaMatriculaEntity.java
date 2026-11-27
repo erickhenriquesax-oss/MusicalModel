@@ -1,9 +1,8 @@
-package com.fag.musicalmodel.domain.matricula;
+package com.fag.musicalmodel.adapters.outbound.entities;
 
-import com.fag.musicalmodel.domain.curso.CursoModel;
-import com.fag.musicalmodel.domain.usuario.UsuarioModel;
+
+import com.fag.musicalmodel.domain.matricula.StatusMatricula;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,22 +10,22 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "tb_matricula")
-@Getter @Setter
-public class MatriculaModel implements Serializable {
+@Getter
+@Setter
+public class JpaMatriculaEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    @Setter(AccessLevel.NONE)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idMatricula;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_usuario", nullable = false)
-    private UsuarioModel usuarioModel;
+    private JpaUsuarioEntity usuario;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_curso", nullable = false)
-    private CursoModel cursoModel;
+    private JpaCursoEntity curso;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
