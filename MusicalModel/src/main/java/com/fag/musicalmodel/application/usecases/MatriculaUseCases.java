@@ -9,8 +9,8 @@ public interface MatriculaUseCases {
 
     List<Matricula> findAll();
     List<Matricula> findByCursoId(Long idCurso);
-    List<Matricula> findByUsuarioId(Long idUsuario);
-    Matricula saveMatricula(Long idUsuario, Long idCurso);
-    Matricula atualizarStatus(Long id, StatusMatricula novoStatus);
+    List<Matricula> findByUsuarioId(Long idUsuario, Long idSolicitante, boolean admin);
+    Matricula saveMatricula(Long idUsuario, Long idCurso, Long idSolicitante, boolean admin);
+    Matricula atualizarStatus(Long id, StatusMatricula novoStatus, Long idSolicitante, boolean admin);
     void deleteById(Long id);
 }

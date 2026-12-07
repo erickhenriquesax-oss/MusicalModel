@@ -89,14 +89,15 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Busca usuário por ID", description = "Retorna os dados do usuário informado pelo ID.")
+    @Operation(summary = "Busca usuário por ID", description = "Retorna os dados do usuário informado pelo ID. O ALUNO só consulta a própria conta; o ADMIN consulta qualquer uma.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Usuário encontrado", content = @Content(schema = @Schema(implementation = UsuarioResponseDTO.class))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
+            @ApiResponse(responseCode = "403", description = "A conta pertence a outro usuário"),
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     })
-    public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
-        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.findById(id)));
+    public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id, @AuthenticationPrincipal JWTUserData solicitante){
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.findById(id, solicitante.userId(), solicitante.isAdmin())));
     }
 
     @PostMapping
@@ -104,29 +105,31 @@ public class UsuarioController {
     @Operation(summary = "Cadastra usuário", description = "Cria um novo usuário, sempre como ALUNO (o idTipoUsuario enviado é ignorado). Também cria o simulador com 8 canais. Não exige autenticação.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Usuário criado", content = @Content(schema = @Schema(implementation = UsuarioResponseDTO.class))),
-            @ApiResponse(responseCode = "400", description = "Corpo inválido ou campos obrigatórios ausentes"),
+            @ApiResponse(responseCode = "400", description = "Corpo inválido, campos obrigatórios ausentes ou senha acima de 72 bytes"),
             @ApiResponse(responseCode = "404", description = "Instrumento não encontrado"),
             @ApiResponse(responseCode = "409", description = "E-mail ou CPF já cadastrado")
     })
     public ResponseEntity<UsuarioResponseDTO> saveUsuario(@Valid @RequestBody UsuarioRequestDTO usuarioRequestDto) {
         Usuario usuario = UsuarioMapper.toDomain(usuarioRequestDto);
-        Usuario salvo = usuarioUseCases.saveUsuario(usuario);
+        Usuario salvo = usuarioUseCases.saveUsuario(usuario, usuarioRequestDto.idInstrumento());
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioMapper.toResponse(salvo));
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Atualiza usuário", description = "Atualiza os dados do usuário informado pelo ID. O idTipoUsuario só é aplicado quando quem chama é ADMIN; para os demais é ignorado.")
+    @Operation(summary = "Atualiza usuário", description = "Atualiza os dados do usuário informado pelo ID. O idTipoUsuario só é aplicado quando quem chama é ADMIN; para os demais é ignorado. O ALUNO só altera a própria conta. A senha deve ter no máximo 72 bytes.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Usuário atualizado", content = @Content(schema = @Schema(implementation = UsuarioResponseDTO.class))),
             @ApiResponse(responseCode = "400", description = "Corpo inválido ou campos obrigatórios ausentes"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
+            @ApiResponse(responseCode = "403", description = "A conta pertence a outro usuário"),
             @ApiResponse(responseCode = "404", description = "Usuário, instrumento ou tipo de usuário não encontrado"),
             @ApiResponse(responseCode = "409", description = "E-mail ou CPF já cadastrado para outro usuário")
     })
     public ResponseEntity<UsuarioResponseDTO> updateUsuario(@PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO usuarioRequestDto,
                                                             @AuthenticationPrincipal JWTUserData solicitante) {
         Usuario dados = UsuarioMapper.toDomain(usuarioRequestDto);
-        Usuario atualizado = usuarioUseCases.updateUsuario(id, dados, usuarioRequestDto.idTipoUsuario(), solicitante.isAdmin());
+        Usuario atualizado = usuarioUseCases.updateUsuario(id, dados, usuarioRequestDto.idInstrumento(),
+                usuarioRequestDto.idTipoUsuario(), solicitante.userId(), solicitante.isAdmin());
         return ResponseEntity.ok(UsuarioMapper.toResponse(atualizado));
     }
 
@@ -165,27 +168,29 @@ public class UsuarioController {
     }
 
     @PatchMapping("/{id}/assinatura")
-    @Operation(summary = "Atualiza assinatura do usuário", description = "Altera o campo assinatura do usuário informado pelo ID.",
+    @Operation(summary = "Atualiza assinatura do usuário", description = "Altera o campo assinatura do usuário informado pelo ID. O ALUNO só altera a própria conta.",
             requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(examples = @ExampleObject(value = "{\"assinatura\": true}"))))
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Assinatura atualizada", content = @Content(schema = @Schema(implementation = UsuarioResponseDTO.class))),
             @ApiResponse(responseCode = "400", description = "Campo assinatura ausente no corpo"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
+            @ApiResponse(responseCode = "403", description = "A conta pertence a outro usuário"),
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     })
-    public ResponseEntity<UsuarioResponseDTO> patchAssinatura(@PathVariable Long id, @RequestBody Map<String, Boolean> payload) {
+    public ResponseEntity<UsuarioResponseDTO> patchAssinatura(@PathVariable Long id, @RequestBody Map<String, Boolean> payload,
+                                                              @AuthenticationPrincipal JWTUserData solicitante) {
         Boolean assinatura = payload.get("assinatura");
         if (assinatura == null) {
             throw BusinessException.requisicaoInvalida("O campo 'assinatura' (true ou false) é obrigatório");
         }
-        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.updateAssinatura(id, assinatura)));
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.updateAssinatura(id, assinatura, solicitante.userId(), solicitante.isAdmin())));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(summary = "Deleta usuário", description = "Deleta um usuário através do ID. Disponível somente para ADMIN.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Usuário excluído"),
+            @ApiResponse(responseCode = "204", description = "Usuário excluído"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN"),
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado"),
@@ -193,6 +198,6 @@ public class UsuarioController {
     })
     public ResponseEntity<Void> deleteById(@PathVariable Long id){
         usuarioUseCases.deleteById(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }

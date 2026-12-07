@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CursoUseCases {
 
-    List<Curso> findAll();
+    List<Curso> findAll(boolean admin);
     Curso saveCurso(Curso curso);
     Curso updateCurso(Long id, Curso dados);
     Curso updateAtivo(Long id, boolean ativo);

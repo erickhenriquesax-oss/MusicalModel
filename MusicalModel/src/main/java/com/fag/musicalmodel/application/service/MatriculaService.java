@@ -44,13 +44,15 @@ public class MatriculaService implements MatriculaUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Matricula> findByUsuarioId(Long idUsuario) {
+    public List<Matricula> findByUsuarioId(Long idUsuario, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(idUsuario, idSolicitante, admin, "Você só pode consultar as suas próprias matrículas");
         return matriculaRepository.findByUsuarioId(idUsuario);
     }
 
     @Override
     @Transactional
-    public Matricula saveMatricula(Long idUsuario, Long idCurso) {
+    public Matricula saveMatricula(Long idUsuario, Long idCurso, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(idUsuario, idSolicitante, admin, "Você só pode criar matrículas para a sua própria conta");
         Usuario usuario = usuarioRepository.findById(idUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado: " + idUsuario));
         Curso curso = cursoRepository.findById(idCurso)
@@ -71,13 +73,23 @@ public class MatriculaService implements MatriculaUseCases {
 
     @Override
     @Transactional
-    public Matricula atualizarStatus(Long id, StatusMatricula novoStatus) {
+    public Matricula atualizarStatus(Long id, StatusMatricula novoStatus, Long idSolicitante, boolean admin) {
         Matricula matricula = matriculaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Matrícula não encontrada: " + id));
+        Permissao.exigirDono(matricula.getUsuario().getIdUsuario(), idSolicitante, admin,
+                "Você só pode alterar as suas próprias matrículas");
 
-        if (novoStatus == StatusMatricula.ATIVA && matriculaRepository.existsOutraAtiva(
-                matricula.getUsuario().getIdUsuario(), matricula.getCurso().getIdCurso(), id)) {
-            throw BusinessException.conflito("O usuário já possui outra matrícula ativa neste curso");
+        if (novoStatus == StatusMatricula.ATIVA && matricula.getStatus() != StatusMatricula.ATIVA) {
+            if (!matricula.getUsuario().isAtivo()) {
+                throw BusinessException.conflito("Usuário desativado não pode ter matrícula reativada");
+            }
+            if (!matricula.getCurso().isAtivo()) {
+                throw BusinessException.conflito("Não é possível reativar matrícula em um curso inativo");
+            }
+            if (matriculaRepository.existsOutraAtiva(
+                    matricula.getUsuario().getIdUsuario(), matricula.getCurso().getIdCurso(), id)) {
+                throw BusinessException.conflito("O usuário já possui outra matrícula ativa neste curso");
+            }
         }
 
         matricula.setStatus(novoStatus);

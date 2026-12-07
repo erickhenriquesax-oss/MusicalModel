@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,10 +23,10 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestControllerAdvice
@@ -37,23 +36,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach((error) -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+        String mensagens = ex.getBindingResult().getAllErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return erro(HttpStatus.BAD_REQUEST, mensagens);
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<Map<String, String>> handleMethodValidation(HandlerMethodValidationException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getParameterValidationResults().forEach(result -> {
-            String nome = result.getMethodParameter().getParameterName();
-            result.getResolvableErrors().forEach(error -> errors.put(nome, error.getDefaultMessage()));
-        });
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+        String mensagens = ex.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream())
+                .map(error -> error.getDefaultMessage())
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining("; "));
+        return erro(HttpStatus.BAD_REQUEST, mensagens);
     }
 
     @ExceptionHandler({ResourceNotFoundException.class, EntityNotFoundException.class})

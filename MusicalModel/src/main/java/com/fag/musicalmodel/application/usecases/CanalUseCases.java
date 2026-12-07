@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CanalUseCases {
 
-    List<Canal> findBySimuladorId(Long idSimulador);
-    Canal updateCanal(Long id, Canal dados);
-    Canal renomearCanal(Long id, String nome);
+    List<Canal> findBySimuladorId(Long idSimulador, Long idSolicitante, boolean admin);
+    Canal updateCanal(Long id, Canal dados, Long idSolicitante, boolean admin);
+    Canal renomearCanal(Long id, String nome, Long idSolicitante, boolean admin);
 }

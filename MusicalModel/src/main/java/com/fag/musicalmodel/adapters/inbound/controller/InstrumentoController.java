@@ -62,14 +62,14 @@ public class InstrumentoController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Deleta instrumento", description = "Deleta um instrumento através do ID. Disponível somente para ADMIN.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Instrumento excluído; retorna mensagem de confirmação"),
+            @ApiResponse(responseCode = "204", description = "Instrumento excluído"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN"),
             @ApiResponse(responseCode = "404", description = "Instrumento não encontrado"),
             @ApiResponse(responseCode = "409", description = "Instrumento em uso por cursos ou usuários")
     })
-    public ResponseEntity<String> deleteInstrumento(@PathVariable Long id){
+    public ResponseEntity<Void> deleteInstrumento(@PathVariable Long id){
         instrumentoUseCases.deleteInstrumento(id);
-        return ResponseEntity.status(HttpStatus.OK).body("Instrumento deletado com sucesso");
+        return ResponseEntity.noContent().build();
     }
 }

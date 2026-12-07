@@ -31,6 +31,12 @@ public class CanalRepositoryImpl implements CanalRepository {
     }
 
     @Override
+    public Optional<Long> findIdUsuarioDono(Long idCanal) {
+        return jpaCanalRepository.findById(idCanal)
+                .map(canal -> canal.getSimulador().getUsuario().getIdUsuario());
+    }
+
+    @Override
     public Canal save(Canal canal) {
         JpaSimuladorEntity simulador = jpaCanalRepository.findById(canal.getIdCanal())
                 .map(JpaCanalEntity::getSimulador)

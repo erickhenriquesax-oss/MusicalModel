@@ -45,14 +45,14 @@ public class TipoUsuarioController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Deleta tipo de usuário", description = "Deleta um tipo de usuário através do ID. Disponível somente para ADMIN.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Tipo de usuário excluído; retorna mensagem de confirmação"),
+            @ApiResponse(responseCode = "204", description = "Tipo de usuário excluído"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN"),
             @ApiResponse(responseCode = "404", description = "Tipo de usuário não encontrado"),
             @ApiResponse(responseCode = "409", description = "Tipo de usuário em uso por usuários")
     })
-    public ResponseEntity<String> deleteTipoUsuario(@PathVariable Long id){
+    public ResponseEntity<Void> deleteTipoUsuario(@PathVariable Long id){
         tipoUsuarioUseCases.deleteById(id);
-        return ResponseEntity.status(HttpStatus.OK).body("Tipo de Usuário Deletado");
+        return ResponseEntity.noContent().build();
     }
 }

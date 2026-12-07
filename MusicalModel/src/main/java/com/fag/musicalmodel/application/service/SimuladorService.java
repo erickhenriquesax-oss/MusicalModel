@@ -25,15 +25,18 @@ public class SimuladorService implements SimuladorUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public Simulador findByUsuarioId(Long idUsuario) {
+    public Simulador findByUsuarioId(Long idUsuario, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(idUsuario, idSolicitante, admin, "Você só pode consultar o seu próprio simulador");
         return simuladorRepository.findByUsuarioId(idUsuario)
                 .orElseThrow(() -> new ResourceNotFoundException("Simulador não encontrado para o usuário: " + idUsuario));
     }
 
     @Override
     @Transactional
-    public Simulador updateVolumeMaster(Long idSimulador, Integer volumeMaster) {
+    public Simulador updateVolumeMaster(Long idSimulador, Integer volumeMaster, Long idSolicitante, boolean admin) {
         Simulador simulador = buscarSimulador(idSimulador);
+        Permissao.exigirDono(simulador.getUsuario().getIdUsuario(), idSolicitante, admin,
+                "Você só pode alterar o seu próprio simulador");
         simulador.setVolumeMaster(volumeMaster);
         return simuladorRepository.save(simulador);
     }

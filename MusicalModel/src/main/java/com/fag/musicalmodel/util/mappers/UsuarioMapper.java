@@ -61,9 +61,6 @@ public final class UsuarioMapper {
     }
 
     public static Usuario toDomain(UsuarioRequestDTO request) {
-        Instrumento instrumento = request.idInstrumento() != null
-                ? new Instrumento(request.idInstrumento(), null, null)
-                : null;
         return new Usuario(
                 null,
                 request.nome(),
@@ -79,7 +76,7 @@ public final class UsuarioMapper {
                 false,
                 0,
                 null,
-                instrumento
+                null
         );
     }
 

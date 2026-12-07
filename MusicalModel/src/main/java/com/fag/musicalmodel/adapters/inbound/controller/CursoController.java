@@ -3,6 +3,7 @@ package com.fag.musicalmodel.adapters.inbound.controller;
 
 import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoRequestDTO;
 import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoResponseDTO;
+import com.fag.musicalmodel.infrastructure.config.JWTUserData;
 import com.fag.musicalmodel.infrastructure.exception.BusinessException;
 import com.fag.musicalmodel.application.usecases.CursoUseCases;
 import com.fag.musicalmodel.util.mappers.CursoMapper;
@@ -18,6 +19,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,13 +37,13 @@ public class CursoController {
     }
 
     @GetMapping
-    @Operation(summary = "Busca todos os cursos", description = "Lista todos os cursos cadastrados, ativos e inativos, com o instrumento de cada um. Disponível para qualquer usuário autenticado.")
+    @Operation(summary = "Busca todos os cursos", description = "Lista os cursos com o instrumento de cada um. ALUNO recebe apenas os cursos ativos; ADMIN recebe todos, ativos e inativos.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de cursos", content = @Content(array = @ArraySchema(schema = @Schema(implementation = CursoResponseDTO.class)))),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
-    public ResponseEntity<List<CursoResponseDTO>> getAllCurso(){
-        return ResponseEntity.status(HttpStatus.OK).body(cursoUseCases.findAll().stream().map(CursoMapper::toResponse).toList());
+    public ResponseEntity<List<CursoResponseDTO>> getAllCurso(@AuthenticationPrincipal JWTUserData solicitante){
+        return ResponseEntity.status(HttpStatus.OK).body(cursoUseCases.findAll(solicitante.isAdmin()).stream().map(CursoMapper::toResponse).toList());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -97,13 +99,14 @@ public class CursoController {
     @DeleteMapping("/{idCurso}")
     @Operation(summary = "Deleta curso", description = "Deleta um curso através do ID. Cursos com matrículas não podem ser excluídos; desative-os. Disponível somente para ADMIN.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Curso excluído"),
+            @ApiResponse(responseCode = "204", description = "Curso excluído"),
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN"),
             @ApiResponse(responseCode = "404", description = "Curso não encontrado"),
             @ApiResponse(responseCode = "409", description = "Curso possui matrículas e não pode ser excluído")
     })
-    public void deleteCurso(@PathVariable Long idCurso){
+    public ResponseEntity<Void> deleteCurso(@PathVariable Long idCurso){
         cursoUseCases.deleteById(idCurso);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -7,4 +7,5 @@ public interface CanalRepository {
     Optional<Canal> findById(Long id);
     List<Canal> findBySimuladorId(Long idSimulador);
     Canal save(Canal canal);
+    Optional<Long> findIdUsuarioDono(Long idCanal);
 }

@@ -9,17 +9,19 @@ import com.fag.musicalmodel.domain.usuario.Usuario;
 import com.fag.musicalmodel.domain.usuario.UsuarioRepository;
 import com.fag.musicalmodel.infrastructure.exception.BusinessException;
 import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 @Service
 public class UsuarioService implements UsuarioUseCases {
+
+    private static final int TAMANHO_MAXIMO_SENHA_BYTES = 72;
 
     private final UsuarioRepository usuarioRepository;
     private final InstrumentoRepository instrumentoRepository;
@@ -44,7 +46,8 @@ public class UsuarioService implements UsuarioUseCases {
 
     @Override
     @Transactional(readOnly = true)
-    public Usuario findById(Long id) {
+    public Usuario findById(Long id, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(id, idSolicitante, admin, "Você só pode consultar a sua própria conta");
         return buscarUsuario(id);
     }
 
@@ -57,15 +60,15 @@ public class UsuarioService implements UsuarioUseCases {
 
     @Override
     @Transactional
-    public Usuario saveUsuario(Usuario usuario) {
+    public Usuario saveUsuario(Usuario usuario, Long idInstrumento) {
         usuario.setEmail(normalizarEmail(usuario.getEmail()));
-        usuario.setSenha(encoder.encode(usuario.getSenha()));
+        usuario.setSenha(codificarSenha(usuario.getSenha()));
         usuario.setAtivo(true);
         usuario.setAssinatura(false);
         usuario.setHorasEstudadas(0);
         usuario.setTipoUsuario(UserRole.ALUNO);
-        if (usuario.getInstrumento() != null) {
-            usuario.setInstrumento(buscarInstrumento(usuario.getInstrumento().getIdInstrumento()), false);
+        if (idInstrumento != null) {
+            usuario.setInstrumento(buscarInstrumento(idInstrumento), false);
         }
 
         Usuario usuarioSalvo = usuarioRepository.saveUsuario(usuario);
@@ -76,9 +79,7 @@ public class UsuarioService implements UsuarioUseCases {
     @Override
     @Transactional
     public Usuario definirInstrumento(Long idUsuario, Long idInstrumento, Long idSolicitante, boolean admin) {
-        if (!admin && !idUsuario.equals(idSolicitante)) {
-            throw new BusinessException(HttpStatus.FORBIDDEN, "Você só pode definir o instrumento da sua própria conta");
-        }
+        Permissao.exigirDono(idUsuario, idSolicitante, admin, "Você só pode definir o instrumento da sua própria conta");
         Usuario usuario = buscarUsuario(idUsuario);
         aplicarInstrumento(usuario, buscarInstrumento(idInstrumento), admin);
         return usuarioRepository.saveUsuario(usuario);
@@ -86,11 +87,12 @@ public class UsuarioService implements UsuarioUseCases {
 
     @Override
     @Transactional
-    public Usuario updateUsuario(Long id, Usuario dados, Long idTipoUsuario, boolean admin) {
+    public Usuario updateUsuario(Long id, Usuario dados, Long idInstrumento, Long idTipoUsuario, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(id, idSolicitante, admin, "Você só pode alterar a sua própria conta");
         Usuario usuario = buscarUsuario(id);
         usuario.setNome(dados.getNome());
         usuario.setEmail(normalizarEmail(dados.getEmail()));
-        usuario.setSenha(encoder.encode(dados.getSenha()));
+        usuario.setSenha(codificarSenha(dados.getSenha()));
         usuario.setCpf(dados.getCpf());
         usuario.setCep(dados.getCep());
         usuario.setEndereco(dados.getEndereco());
@@ -98,8 +100,8 @@ public class UsuarioService implements UsuarioUseCases {
         usuario.setTelefone(dados.getTelefone());
         usuario.setComplemento(dados.getComplemento());
 
-        if (dados.getInstrumento() != null) {
-            aplicarInstrumento(usuario, buscarInstrumento(dados.getInstrumento().getIdInstrumento()), admin);
+        if (idInstrumento != null) {
+            aplicarInstrumento(usuario, buscarInstrumento(idInstrumento), admin);
         }
         if (idTipoUsuario != null && admin) {
             usuario.setTipoUsuario(buscarTipoUsuario(idTipoUsuario));
@@ -118,7 +120,8 @@ public class UsuarioService implements UsuarioUseCases {
 
     @Override
     @Transactional
-    public Usuario updateAssinatura(Long id, Boolean assinatura) {
+    public Usuario updateAssinatura(Long id, Boolean assinatura, Long idSolicitante, boolean admin) {
+        Permissao.exigirDono(id, idSolicitante, admin, "Você só pode alterar a assinatura da sua própria conta");
         Usuario usuario = buscarUsuario(id);
         usuario.setAssinatura(assinatura);
         return usuarioRepository.saveUsuario(usuario);
@@ -137,6 +140,14 @@ public class UsuarioService implements UsuarioUseCases {
         } catch (IllegalStateException e) {
             throw BusinessException.conflito(e.getMessage());
         }
+    }
+
+    private String codificarSenha(String senha) {
+        if (senha.getBytes(StandardCharsets.UTF_8).length > TAMANHO_MAXIMO_SENHA_BYTES) {
+            throw BusinessException.requisicaoInvalida(
+                    "A senha deve ter no máximo 72 bytes (letras acentuadas e símbolos ocupam mais de 1 byte)");
+        }
+        return encoder.encode(senha);
     }
 
     private Usuario buscarUsuario(Long id) {

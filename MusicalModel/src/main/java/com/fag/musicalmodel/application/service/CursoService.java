@@ -25,10 +25,14 @@ public class CursoService implements CursoUseCases {
     }
 
     @Override
-    @Cacheable(value = "cursos")
+    @Cacheable(value = "cursos", key = "#admin")
     @Transactional(readOnly = true)
-    public List<Curso> findAll() {
-        return cursoRepository.findAll();
+    public List<Curso> findAll(boolean admin) {
+        List<Curso> cursos = cursoRepository.findAll();
+        if (admin) {
+            return cursos;
+        }
+        return cursos.stream().filter(Curso::isAtivo).toList();
     }
 
     @Override

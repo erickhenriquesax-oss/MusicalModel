@@ -17,6 +17,10 @@ public class BusinessException extends RuntimeException {
         return new BusinessException(HttpStatus.CONFLICT, message);
     }
 
+    public static BusinessException proibido(String message) {
+        return new BusinessException(HttpStatus.FORBIDDEN, message);
+    }
+
     public static BusinessException requisicaoInvalida(String message) {
         return new BusinessException(HttpStatus.BAD_REQUEST, message);
     }
