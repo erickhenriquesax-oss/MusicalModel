@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.domain.usuario;
+package com.fag.musicalmodel.adapters.inbound.dto.usuario;
 
 import jakarta.validation.constraints.NotEmpty;
 

@@ -20,7 +20,7 @@ public class TokenConfig {
     public String generateToken(Usuario usuario) {
 
         Algorithm algorithm = Algorithm.HMAC256(token);
-        String role = (usuario.getTipo_usuario() != null) ? usuario.getTipo_usuario().getAuthority() : null;
+        String role = (usuario.getTipoUsuario() != null) ? usuario.getTipoUsuario().getAuthority() : null;
 
         var jwtBuilder = JWT.create()
                 .withClaim("idUsuario", usuario.getIdUsuario())

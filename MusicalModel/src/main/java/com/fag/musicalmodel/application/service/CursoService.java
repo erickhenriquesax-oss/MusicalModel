@@ -1,94 +1,84 @@
 package com.fag.musicalmodel.application.service;
 
-import com.fag.musicalmodel.domain.curso.CursoRequestDTO;
-import com.fag.musicalmodel.domain.curso.CursoResponseDTO;
-import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
+import com.fag.musicalmodel.application.usecases.CursoUseCases;
 import com.fag.musicalmodel.domain.curso.Curso;
+import com.fag.musicalmodel.domain.curso.CursoRepository;
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
-import com.fag.musicalmodel.adapters.outbound.repository.JpaCursoRepository;
-import com.fag.musicalmodel.adapters.outbound.repository.JpaInstrumentoRepository;
-import jakarta.transaction.Transactional;
+import com.fag.musicalmodel.domain.instrumento.InstrumentoRepository;
+import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-public class CursoService {
+public class CursoService implements CursoUseCases {
 
-    private final JpaCursoRepository jpaCursoRepository;
-    private final JpaInstrumentoRepository jpaInstrumentoRepository;
+    private final CursoRepository cursoRepository;
+    private final InstrumentoRepository instrumentoRepository;
 
-    public CursoService(JpaCursoRepository jpaCursoRepository, JpaInstrumentoRepository jpaInstrumentoRepository) {
-        this.jpaCursoRepository = jpaCursoRepository;
-        this.jpaInstrumentoRepository = jpaInstrumentoRepository;
+    public CursoService(CursoRepository cursoRepository, InstrumentoRepository instrumentoRepository) {
+        this.cursoRepository = cursoRepository;
+        this.instrumentoRepository = instrumentoRepository;
     }
 
+    @Override
     @Cacheable(value = "cursos")
-    @Transactional
-    public List<CursoResponseDTO> getAllCursos(){
-        return jpaCursoRepository.findAll().stream().map(CursoResponseDTO::new).toList();
+    @Transactional(readOnly = true)
+    public List<Curso> findAll() {
+        return cursoRepository.findAll();
     }
 
+    @Override
     @CacheEvict(value = "cursos", allEntries = true)
     @Transactional
-    public CursoResponseDTO saveCurso(CursoRequestDTO cursoRequestDto){
-        Curso curso = new Curso();
-        curso.setTitulo(cursoRequestDto.titulo());
-        curso.setDescricao(cursoRequestDto.descricao());
-        curso.setDuracao(cursoRequestDto.duracao());
-        curso.setConteudo(cursoRequestDto.conteudo());
+    public Curso saveCurso(Curso curso) {
         curso.setAtivo(true);
-        curso.setInstrumento(buscarInstrumento(cursoRequestDto.idInstrumento()));
-
-        return new CursoResponseDTO(jpaCursoRepository.save(curso));
+        curso.setInstrumento(buscarInstrumento(curso.getInstrumento().getIdInstrumento()));
+        return cursoRepository.save(curso);
     }
 
-    @Caching(evict = {
-            @CacheEvict(value = "cursos", allEntries = true),
-            @CacheEvict(value = "matriculas", allEntries = true)
-    })
-    @Transactional
-    public CursoResponseDTO updateCurso(Long id, CursoRequestDTO cursoRequestDto){
-        Curso cursoUpdate = buscarCurso(id);
-        cursoUpdate.setTitulo(cursoRequestDto.titulo());
-        cursoUpdate.setDescricao(cursoRequestDto.descricao());
-        cursoUpdate.setDuracao(cursoRequestDto.duracao());
-        cursoUpdate.setConteudo(cursoRequestDto.conteudo());
-        cursoUpdate.setInstrumento(buscarInstrumento(cursoRequestDto.idInstrumento()));
-        return new CursoResponseDTO(jpaCursoRepository.saveAndFlush(cursoUpdate));
-    }
-
+    @Override
     @CacheEvict(value = "cursos", allEntries = true)
     @Transactional
-    public CursoResponseDTO updateAtivo(Long id, boolean ativo){
+    public Curso updateCurso(Long id, Curso dados) {
+        Curso curso = buscarCurso(id);
+        curso.setTitulo(dados.getTitulo());
+        curso.setDescricao(dados.getDescricao());
+        curso.setDuracao(dados.getDuracao());
+        curso.setConteudo(dados.getConteudo());
+        curso.setInstrumento(buscarInstrumento(dados.getInstrumento().getIdInstrumento()));
+        return cursoRepository.save(curso);
+    }
+
+    @Override
+    @CacheEvict(value = "cursos", allEntries = true)
+    @Transactional
+    public Curso updateAtivo(Long id, boolean ativo) {
         Curso curso = buscarCurso(id);
         curso.setAtivo(ativo);
-        return new CursoResponseDTO(jpaCursoRepository.save(curso));
+        return cursoRepository.save(curso);
     }
 
-    @Caching(evict = {
-            @CacheEvict(value = "cursos", allEntries = true),
-            @CacheEvict(value = "matriculas", allEntries = true)
-    })
+    @Override
+    @CacheEvict(value = "cursos", allEntries = true)
     @Transactional
-    public void deleteCurso(Long id){
-        if (!jpaCursoRepository.existsById(id)) {
+    public void deleteById(Long id) {
+        if (!cursoRepository.existsById(id)) {
             throw new ResourceNotFoundException("Curso não encontrado: " + id);
         }
-        jpaCursoRepository.deleteById(id);
-        jpaCursoRepository.flush();
+        cursoRepository.deleteById(id);
     }
 
     private Curso buscarCurso(Long id) {
-        return jpaCursoRepository.findById(id)
+        return cursoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Curso não encontrado: " + id));
     }
 
     private Instrumento buscarInstrumento(Long idInstrumento) {
-        return jpaInstrumentoRepository.findById(idInstrumento)
+        return instrumentoRepository.findById(idInstrumento)
                 .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado: " + idInstrumento));
     }
 }

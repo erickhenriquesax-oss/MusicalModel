@@ -3,7 +3,9 @@ package com.fag.musicalmodel.domain.curso;
 
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
 
-public class Curso {
+import java.io.Serializable;
+
+public class Curso implements Serializable {
 
     private Long idCurso;
 

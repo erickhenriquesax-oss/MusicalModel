@@ -1,17 +1,17 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
-import com.fag.musicalmodel.domain.simulador.SimuladorResponseDTO;
-import com.fag.musicalmodel.application.service.SimuladorService;
+import com.fag.musicalmodel.domain.simulador.Simulador;
+import com.fag.musicalmodel.adapters.inbound.dto.simulador.SimuladorRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.simulador.SimuladorResponseDTO;
+import com.fag.musicalmodel.application.usecases.SimuladorUseCases;
+import com.fag.musicalmodel.util.mappers.SimuladorMapper;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,11 +20,11 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Simulador", description = "Simulador musical vinculado ao usuário")
 public class SimuladorController {
 
-    private final SimuladorService simuladorService;
+    private final SimuladorUseCases simuladorUseCases;
 
 
-    public SimuladorController(SimuladorService simuladorService) {
-        this.simuladorService = simuladorService;
+    public SimuladorController(SimuladorUseCases simuladorUseCases) {
+        this.simuladorUseCases = simuladorUseCases;
     }
 
     @GetMapping("/{id}")
@@ -35,8 +35,8 @@ public class SimuladorController {
             @ApiResponse(responseCode = "404", description = "Simulador não encontrado para o usuário")
     })
     public ResponseEntity<SimuladorResponseDTO> getSimuladorByIdUsuario(@PathVariable Long id) {
-        SimuladorResponseDTO simulador = simuladorService.getSimuladorByUsuarioModel_IdUsuario(id);
-        return ResponseEntity.ok(simulador);
+        Simulador simulador = simuladorUseCases.findByUsuarioId(id);
+        return ResponseEntity.ok(SimuladorMapper.toResponse(simulador));
     }
 
     @PatchMapping("/{id}/volume-master")
@@ -47,9 +47,8 @@ public class SimuladorController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado"),
             @ApiResponse(responseCode = "404", description = "Simulador não encontrado")
     })
-    public ResponseEntity<SimuladorResponseDTO> updateVolumeMaster(@PathVariable Long id, @Parameter(description = "Novo volume master, de 0 a 100") @RequestParam
-                                                             @NotNull @Min(value = 0, message = "O volume deve estar entre 0 e 100")
-                                                             @Max(value = 100, message = "O volume deve estar entre 0 e 100") Integer volume) {
-        return ResponseEntity.ok(simuladorService.updateVolumeMaster(id, volume));
+    public ResponseEntity<SimuladorResponseDTO> updateVolumeMaster(@PathVariable Long id, @Valid @RequestBody SimuladorRequestDTO simuladorRequestDto) {
+        Simulador simulador = simuladorUseCases.updateVolumeMaster(id, simuladorRequestDto.volumeMaster());
+        return ResponseEntity.ok(SimuladorMapper.toResponse(simulador));
     }
 }

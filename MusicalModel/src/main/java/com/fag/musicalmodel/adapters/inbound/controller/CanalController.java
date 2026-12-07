@@ -1,10 +1,11 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
 
-import com.fag.musicalmodel.domain.canal.CanalNomeRequestDTO;
-import com.fag.musicalmodel.domain.canal.CanalRequestDTO;
-import com.fag.musicalmodel.domain.canal.CanalResponseDTO;
-import com.fag.musicalmodel.application.service.CanalService;
+import com.fag.musicalmodel.adapters.inbound.dto.canal.CanalNomeRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.canal.CanalRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.canal.CanalResponseDTO;
+import com.fag.musicalmodel.application.usecases.CanalUseCases;
+import com.fag.musicalmodel.util.mappers.CanalMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -25,10 +26,10 @@ import java.util.List;
 @Tag(name = "Canal", description = "Canais da mesa de som do simulador. Cada simulador tem 8 canais, criados no cadastro do usuário com todos os valores em 50.")
 public class CanalController {
 
-    private final CanalService canalService;
+    private final CanalUseCases canalUseCases;
 
-    public CanalController(CanalService canalService) {
-        this.canalService = canalService;
+    public CanalController(CanalUseCases canalUseCases) {
+        this.canalUseCases = canalUseCases;
     }
 
     @GetMapping("/{id}")
@@ -38,7 +39,7 @@ public class CanalController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<CanalResponseDTO>> getCanalsBySimulador(@PathVariable Long id) {
-        return ResponseEntity.status(HttpStatus.OK).body(canalService.findCanalByIdSimulador(id));
+        return ResponseEntity.status(HttpStatus.OK).body(canalUseCases.findBySimuladorId(id).stream().map(CanalMapper::toResponse).toList());
     }
 
     @PutMapping("/{id}")
@@ -50,7 +51,7 @@ public class CanalController {
             @ApiResponse(responseCode = "404", description = "Canal não encontrado")
     })
     public ResponseEntity<CanalResponseDTO> update(@PathVariable Long id, @Valid @RequestBody CanalRequestDTO canalRequestDto) {
-        return ResponseEntity.status(HttpStatus.OK).body(canalService.updateCanal(id, canalRequestDto));
+        return ResponseEntity.status(HttpStatus.OK).body(CanalMapper.toResponse(canalUseCases.updateCanal(id, CanalMapper.toDomain(canalRequestDto))));
     }
 
     @PatchMapping("/{id}/nome")
@@ -63,6 +64,6 @@ public class CanalController {
             @ApiResponse(responseCode = "404", description = "Canal não encontrado")
     })
     public ResponseEntity<CanalResponseDTO> renomear(@PathVariable Long id, @Valid @RequestBody CanalNomeRequestDTO canalNomeRequestDto) {
-        return ResponseEntity.ok(canalService.renomearCanal(id, canalNomeRequestDto));
+        return ResponseEntity.ok(CanalMapper.toResponse(canalUseCases.renomearCanal(id, canalNomeRequestDto.nome())));
     }
 }

@@ -2,7 +2,7 @@ package com.fag.musicalmodel.util.mappers;
 
 import com.fag.musicalmodel.adapters.outbound.entities.JpaMatriculaEntity;
 import com.fag.musicalmodel.domain.matricula.Matricula;
-import com.fag.musicalmodel.domain.matricula.MatriculaResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.matricula.MatriculaResponseDTO;
 
 public final class MatriculaMapper {
 

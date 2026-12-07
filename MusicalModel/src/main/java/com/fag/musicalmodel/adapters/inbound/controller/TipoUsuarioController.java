@@ -1,8 +1,9 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
 
-import com.fag.musicalmodel.domain.tipoUsuario.TipoUsuarioResponseDTO;
-import com.fag.musicalmodel.application.service.TipoUsuarioService;
+import com.fag.musicalmodel.adapters.inbound.dto.tipoUsuario.TipoUsuarioResponseDTO;
+import com.fag.musicalmodel.application.usecases.TipoUsuarioUseCases;
+import com.fag.musicalmodel.util.mappers.TipoUsuarioMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -22,10 +23,10 @@ import java.util.List;
 @Tag(name = "Tipo de Usuário", description = "Gerenciamento dos tipos (perfis) de usuário")
 public class TipoUsuarioController {
 
-    private final TipoUsuarioService tipoUsuarioService;
+    private final TipoUsuarioUseCases tipoUsuarioUseCases;
 
-    public TipoUsuarioController(TipoUsuarioService tipoUsuarioService) {
-        this.tipoUsuarioService = tipoUsuarioService;
+    public TipoUsuarioController(TipoUsuarioUseCases tipoUsuarioUseCases) {
+        this.tipoUsuarioUseCases = tipoUsuarioUseCases;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -37,7 +38,7 @@ public class TipoUsuarioController {
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN")
     })
     public ResponseEntity<List<TipoUsuarioResponseDTO>> getAllTipoUsuario(){
-        return ResponseEntity.status(HttpStatus.OK).body(tipoUsuarioService.getAllTipoUsuario());
+        return ResponseEntity.status(HttpStatus.OK).body(tipoUsuarioUseCases.findAll().stream().map(TipoUsuarioMapper::toResponse).toList());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -51,7 +52,7 @@ public class TipoUsuarioController {
             @ApiResponse(responseCode = "409", description = "Tipo de usuário em uso por usuários")
     })
     public ResponseEntity<String> deleteTipoUsuario(@PathVariable Long id){
-        tipoUsuarioService.deleteTipoUsuario(id);
+        tipoUsuarioUseCases.deleteById(id);
         return ResponseEntity.status(HttpStatus.OK).body("Tipo de Usuário Deletado");
     }
 }

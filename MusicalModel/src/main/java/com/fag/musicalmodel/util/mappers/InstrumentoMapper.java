@@ -2,8 +2,8 @@ package com.fag.musicalmodel.util.mappers;
 
 import com.fag.musicalmodel.adapters.outbound.entities.JpaInstrumentoEntity;
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
-import com.fag.musicalmodel.domain.instrumento.InstrumentoRequestDTO;
-import com.fag.musicalmodel.domain.instrumento.InstrumentoResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.instrumento.InstrumentoRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.instrumento.InstrumentoResponseDTO;
 
 public final class InstrumentoMapper {
 

@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.domain.curso;
+package com.fag.musicalmodel.adapters.inbound.dto.curso;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;

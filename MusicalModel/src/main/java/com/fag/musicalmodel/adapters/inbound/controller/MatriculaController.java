@@ -1,10 +1,12 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
 
-import com.fag.musicalmodel.domain.matricula.MatriculaRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.matricula.MatriculaRequestDTO;
 import com.fag.musicalmodel.domain.matricula.StatusMatricula;
-import com.fag.musicalmodel.domain.matricula.MatriculaResponseDTO;
-import com.fag.musicalmodel.application.service.MatriculaService;
+import com.fag.musicalmodel.adapters.inbound.dto.matricula.MatriculaResponseDTO;
+import com.fag.musicalmodel.application.usecases.MatriculaUseCases;
+import com.fag.musicalmodel.domain.matricula.Matricula;
+import com.fag.musicalmodel.util.mappers.MatriculaMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -26,10 +28,10 @@ import java.util.List;
 @Tag(name = "Matrícula", description = "Gerenciamento das matrículas de usuários em cursos")
 public class MatriculaController {
 
-    private final MatriculaService matriculaService;
+    private final MatriculaUseCases matriculaUseCases;
 
-    public MatriculaController(MatriculaService matriculaService) {
-        this.matriculaService = matriculaService;
+    public MatriculaController(MatriculaUseCases matriculaUseCases) {
+        this.matriculaUseCases = matriculaUseCases;
     }
 
     @GetMapping
@@ -39,7 +41,7 @@ public class MatriculaController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<MatriculaResponseDTO>> getAllMatriculas() {
-        return new ResponseEntity<>(matriculaService.getAllMatriculas(), HttpStatus.OK);
+        return ResponseEntity.ok(toResponse(matriculaUseCases.findAll()));
     }
 
     @GetMapping("/curso/{idCurso}")
@@ -49,7 +51,7 @@ public class MatriculaController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<MatriculaResponseDTO>> getMatriculasPorCurso(@PathVariable Long idCurso){
-        return ResponseEntity.ok(matriculaService.getMatriculaByIdCurso(idCurso));
+        return ResponseEntity.ok(toResponse(matriculaUseCases.findByCursoId(idCurso)));
     }
 
     @GetMapping("/usuario/{idUsuario}")
@@ -59,7 +61,7 @@ public class MatriculaController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<MatriculaResponseDTO>> getMatriculasPorUsuario(@PathVariable Long idUsuario){
-        return ResponseEntity.ok(matriculaService.getMatriculaByIdUsuario(idUsuario));
+        return ResponseEntity.ok(toResponse(matriculaUseCases.findByUsuarioId(idUsuario)));
     }
 
     @PostMapping
@@ -72,7 +74,7 @@ public class MatriculaController {
             @ApiResponse(responseCode = "409", description = "Usuário desativado, curso inativo ou matrícula ativa já existente")
     })
     public ResponseEntity<MatriculaResponseDTO> saveMatricula(@Valid @RequestBody MatriculaRequestDTO matriculaRequestDto){
-        return ResponseEntity.status(HttpStatus.CREATED).body(matriculaService.saveMatricula(matriculaRequestDto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(MatriculaMapper.toResponse(matriculaUseCases.saveMatricula(matriculaRequestDto.idUsuario(), matriculaRequestDto.idCurso())));
     }
 
     @PatchMapping("/{id}/status")
@@ -85,8 +87,8 @@ public class MatriculaController {
             @ApiResponse(responseCode = "409", description = "Reativação geraria duas matrículas ativas no mesmo curso")
     })
     public ResponseEntity<MatriculaResponseDTO> atualizarStatus(@PathVariable Long id, @Parameter(description = "Novo status da matrícula") @RequestParam StatusMatricula status){
-        MatriculaResponseDTO matricula = matriculaService.atualizarStatus(id, status);
-        return ResponseEntity.ok(matricula);
+        Matricula matricula = matriculaUseCases.atualizarStatus(id, status);
+        return ResponseEntity.ok(MatriculaMapper.toResponse(matricula));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -99,7 +101,11 @@ public class MatriculaController {
             @ApiResponse(responseCode = "404", description = "Matrícula não encontrada")
     })
     public ResponseEntity<Void> deleteMatricula(@PathVariable Long id){
-        matriculaService.deleteMatricula(id);
+        matriculaUseCases.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private List<MatriculaResponseDTO> toResponse(List<Matricula> matriculas) {
+        return matriculas.stream().map(MatriculaMapper::toResponse).toList();
     }
 }

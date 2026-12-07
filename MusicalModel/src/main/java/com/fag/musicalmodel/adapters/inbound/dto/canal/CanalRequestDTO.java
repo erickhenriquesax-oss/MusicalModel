@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.domain.canal;
+package com.fag.musicalmodel.adapters.inbound.dto.canal;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

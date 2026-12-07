@@ -4,10 +4,10 @@ import com.fag.musicalmodel.adapters.outbound.entities.JpaTipoUsuarioEntity;
 import com.fag.musicalmodel.adapters.outbound.entities.JpaUsuarioEntity;
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
 import com.fag.musicalmodel.domain.tipoUsuario.UserRole;
-import com.fag.musicalmodel.domain.usuario.LoginResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.LoginResponseDTO;
 import com.fag.musicalmodel.domain.usuario.Usuario;
-import com.fag.musicalmodel.domain.usuario.UsuarioRequestDTO;
-import com.fag.musicalmodel.domain.usuario.UsuarioResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.UsuarioRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.UsuarioResponseDTO;
 
 public final class UsuarioMapper {
 

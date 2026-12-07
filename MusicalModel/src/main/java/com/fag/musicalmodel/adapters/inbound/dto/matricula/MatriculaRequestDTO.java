@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.domain.matricula;
+package com.fag.musicalmodel.adapters.inbound.dto.matricula;
 
 import jakarta.validation.constraints.NotNull;
 

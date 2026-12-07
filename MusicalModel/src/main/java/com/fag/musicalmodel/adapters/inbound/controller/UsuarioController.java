@@ -1,15 +1,15 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
+import com.fag.musicalmodel.application.usecases.UsuarioUseCases;
 import com.fag.musicalmodel.infrastructure.config.JWTUserData;
 import com.fag.musicalmodel.infrastructure.config.TokenConfig;
-import com.fag.musicalmodel.domain.usuario.LoginDTO;
-import com.fag.musicalmodel.domain.usuario.UsuarioRequestDTO;
-import com.fag.musicalmodel.domain.usuario.LoginResponseDTO;
-import com.fag.musicalmodel.domain.usuario.UsuarioResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.LoginDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.UsuarioRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.LoginResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.usuario.UsuarioResponseDTO;
 import com.fag.musicalmodel.infrastructure.exception.BusinessException;
 import com.fag.musicalmodel.domain.usuario.Usuario;
-import com.fag.musicalmodel.adapters.outbound.repository.JpaUsuarioRepository;
-import com.fag.musicalmodel.application.service.UsuarioService;
+import com.fag.musicalmodel.util.mappers.UsuarioMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -29,7 +29,6 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,13 +40,7 @@ import java.util.Map;
 @Tag(name = "Usuário", description = "Cadastro, autenticação e gerenciamento de usuários")
 public class UsuarioController {
 
-    private final UsuarioService usuarioService;
-
-    @Autowired
-    private JpaUsuarioRepository jpaUsuarioRepository;
-
-    @Autowired
-    private PasswordEncoder encoder;
+    private final UsuarioUseCases usuarioUseCases;
 
     @Autowired
     private AuthenticationManager authenticationManager;
@@ -68,17 +61,16 @@ public class UsuarioController {
 
         UsernamePasswordAuthenticationToken usuarioAndSenha = new UsernamePasswordAuthenticationToken(loginDto.email().trim().toLowerCase(Locale.ROOT), loginDto.senha());
         Authentication authentication = authenticationManager.authenticate(usuarioAndSenha);
-
-        Usuario usuario = (Usuario) authentication.getPrincipal();
+        Usuario usuario = usuarioUseCases.findByEmail(authentication.getName());
         if (!usuario.isAtivo()) {
             throw new DisabledException("Usuário desativado");
         }
         String token = tokenConfig.generateToken(usuario);
-        return ResponseEntity.ok(new LoginResponseDTO(token, usuario));
+        return ResponseEntity.ok(UsuarioMapper.toLoginResponse(token, usuario));
     }
 
-    public UsuarioController(UsuarioService usuarioService) {
-        this.usuarioService = usuarioService;
+    public UsuarioController(UsuarioUseCases usuarioUseCases) {
+        this.usuarioUseCases = usuarioUseCases;
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -90,8 +82,8 @@ public class UsuarioController {
             @ApiResponse(responseCode = "403", description = "Operação permitida somente para ADMIN")
     })
     public ResponseEntity<List<UsuarioResponseDTO>> findAll(){
-        List<UsuarioResponseDTO> list = usuarioService.findAll().stream()
-                .map(UsuarioResponseDTO::new)
+        List<UsuarioResponseDTO> list = usuarioUseCases.findAll().stream()
+                .map(UsuarioMapper::toResponse)
                 .toList();
         return ResponseEntity.ok(list);
     }
@@ -104,7 +96,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "404", description = "Usuário não encontrado")
     })
     public ResponseEntity<UsuarioResponseDTO> findById(@PathVariable Long id){
-        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioService.findById(id)));
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.findById(id)));
     }
 
     @PostMapping
@@ -117,8 +109,9 @@ public class UsuarioController {
             @ApiResponse(responseCode = "409", description = "E-mail ou CPF já cadastrado")
     })
     public ResponseEntity<UsuarioResponseDTO> saveUsuario(@Valid @RequestBody UsuarioRequestDTO usuarioRequestDto) {
-        Usuario usuarioSalvo = usuarioService.saveUsuario(usuarioRequestDto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new UsuarioResponseDTO(usuarioSalvo));
+        Usuario usuario = UsuarioMapper.toDomain(usuarioRequestDto);
+        Usuario salvo = usuarioUseCases.saveUsuario(usuario);
+        return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioMapper.toResponse(salvo));
     }
 
     @PutMapping("/{id}")
@@ -132,8 +125,9 @@ public class UsuarioController {
     })
     public ResponseEntity<UsuarioResponseDTO> updateUsuario(@PathVariable Long id, @Valid @RequestBody UsuarioRequestDTO usuarioRequestDto,
                                                             @AuthenticationPrincipal JWTUserData solicitante) {
-        Usuario usuarioAtualizado = usuarioService.updateUsuario(id, usuarioRequestDto, solicitante);
-        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioAtualizado));
+        Usuario dados = UsuarioMapper.toDomain(usuarioRequestDto);
+        Usuario atualizado = usuarioUseCases.updateUsuario(id, dados, usuarioRequestDto.idTipoUsuario(), solicitante.isAdmin());
+        return ResponseEntity.ok(UsuarioMapper.toResponse(atualizado));
     }
 
     @PutMapping("/{id}/instrumento/{idInstrumento}")
@@ -147,7 +141,8 @@ public class UsuarioController {
     })
     public ResponseEntity<UsuarioResponseDTO> definirInstrumento(@PathVariable Long id, @PathVariable Long idInstrumento,
                                                                  @AuthenticationPrincipal JWTUserData solicitante) {
-        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioService.definirInstrumento(id, idInstrumento, solicitante)));
+        Usuario usuario = usuarioUseCases.definirInstrumento(id, idInstrumento, solicitante.userId(), solicitante.isAdmin());
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuario));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -166,7 +161,7 @@ public class UsuarioController {
         if (ativo == null) {
             throw BusinessException.requisicaoInvalida("O campo 'ativo' (true ou false) é obrigatório");
         }
-        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioService.updateAtivo(id, ativo)));
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.updateAtivo(id, ativo)));
     }
 
     @PatchMapping("/{id}/assinatura")
@@ -183,7 +178,7 @@ public class UsuarioController {
         if (assinatura == null) {
             throw BusinessException.requisicaoInvalida("O campo 'assinatura' (true ou false) é obrigatório");
         }
-        return ResponseEntity.ok(new UsuarioResponseDTO(usuarioService.updateAssinatura(id, assinatura)));
+        return ResponseEntity.ok(UsuarioMapper.toResponse(usuarioUseCases.updateAssinatura(id, assinatura)));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -197,7 +192,7 @@ public class UsuarioController {
             @ApiResponse(responseCode = "409", description = "Usuário possui matrículas e não pode ser excluído")
     })
     public ResponseEntity<Void> deleteById(@PathVariable Long id){
-        usuarioService.deleteById(id);
+        usuarioUseCases.deleteById(id);
         return ResponseEntity.ok().build();
     }
 }

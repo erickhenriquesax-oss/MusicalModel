@@ -10,6 +10,8 @@ public interface JpaUsuarioRepository extends JpaRepository<JpaUsuarioEntity, Lo
 
     Optional<UserDetails> findUserByEmail(String username);
 
+    Optional<JpaUsuarioEntity> findByEmail(String email);
+
     boolean existsByIdUsuarioAndAtivoTrue(Long idUsuario);
 
 

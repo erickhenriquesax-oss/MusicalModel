@@ -1,7 +1,6 @@
 package com.fag.musicalmodel.adapters.outbound.entities;
 
 import com.fag.musicalmodel.domain.tipoUsuario.UserRole;
-import com.fag.musicalmodel.domain.usuario.Usuario;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -129,19 +128,4 @@ public class JpaUsuarioEntity implements Serializable, UserDetails{
 
     public JpaUsuarioEntity() {
     }
-
-    public JpaUsuarioEntity(Usuario usuario) {
-                this.nome = usuario.getNome();
-                this.email = usuario.getEmail();
-                this.senha = usuario.getSenha();
-                this.cpf = usuario.getCpf();
-                this.ativo = usuario.isAtivo();
-                this.cep = usuario.getCep();
-                this.endereco = usuario.getEndereco();
-                this.numero = usuario.getNumero();
-                this.complemento = usuario.getComplemento();
-                this.telefone = usuario.getTelefone();
-                this.assinatura = usuario.isAssinatura();
-                this.horas_estudadas = usuario.getHorasEstudadas();
-        }
 }

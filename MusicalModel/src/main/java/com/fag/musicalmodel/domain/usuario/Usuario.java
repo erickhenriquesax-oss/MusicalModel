@@ -165,8 +165,8 @@ public class Usuario {
         return tipoUsuario;
     }
 
-    public void setTipo_usuario(UserRole tipo_usuario) {
-        this.tipoUsuario = tipo_usuario;
+    public void setTipoUsuario(UserRole tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
     }
 
     public Instrumento getInstrumento() {

@@ -1,4 +1,4 @@
-package com.fag.musicalmodel.domain.instrumento;
+package com.fag.musicalmodel.adapters.inbound.dto.instrumento;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

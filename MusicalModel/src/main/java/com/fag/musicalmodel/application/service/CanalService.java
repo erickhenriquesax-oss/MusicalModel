@@ -1,73 +1,50 @@
 package com.fag.musicalmodel.application.service;
 
-
-import com.fag.musicalmodel.adapters.outbound.entities.JpaCanalEntity;
-import com.fag.musicalmodel.adapters.outbound.entities.JpaSimuladorEntity;
-import com.fag.musicalmodel.domain.canal.CanalNomeRequestDTO;
-import com.fag.musicalmodel.domain.canal.CanalRequestDTO;
-import com.fag.musicalmodel.domain.canal.CanalResponseDTO;
-import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
+import com.fag.musicalmodel.application.usecases.CanalUseCases;
 import com.fag.musicalmodel.domain.canal.Canal;
-import com.fag.musicalmodel.domain.simulador.Simulador;
-import com.fag.musicalmodel.adapters.outbound.repository.JpaCanalRepository;
-import jakarta.transaction.Transactional;
+import com.fag.musicalmodel.domain.canal.CanalRepository;
+import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class CanalService {
+public class CanalService implements CanalUseCases {
 
-    public static final int QUANTIDADE_CANAIS = 8;
-    public static final int VALOR_PADRAO_CANAL = 50;
+    private final CanalRepository canalRepository;
 
-    private final JpaCanalRepository jpaCanalRepository;
-
-    public CanalService(JpaCanalRepository jpaCanalRepository) {
-        this.jpaCanalRepository = jpaCanalRepository;
+    public CanalService(CanalRepository canalRepository) {
+        this.canalRepository = canalRepository;
     }
 
-    @Transactional
-    public List<JpaCanalEntity> criarCanaisPadrao(JpaSimuladorEntity simulador) {
-        List<JpaCanalEntity> canais = new ArrayList<>();
-        for (int i = 1; i <= QUANTIDADE_CANAIS; i++) {
-            JpaCanalEntity canal = new JpaCanalEntity();
-            canal.setNome("Canal " + i);
-            canal.setAgudo(VALOR_PADRAO_CANAL);
-            canal.setMedio(VALOR_PADRAO_CANAL);
-            canal.setGrave(VALOR_PADRAO_CANAL);
-            canal.setVolume(VALOR_PADRAO_CANAL);
-            canal.setSimulador(simulador);
-            canais.add(canal);
-        }
-        return jpaCanalRepository.saveAll(canais);
+    @Override
+    @Transactional(readOnly = true)
+    public List<Canal> findBySimuladorId(Long idSimulador) {
+        return canalRepository.findBySimuladorId(idSimulador);
     }
 
+    @Override
     @Transactional
-    public CanalResponseDTO updateCanal(Long id, CanalRequestDTO canalRequestDto) {
+    public Canal updateCanal(Long id, Canal dados) {
         Canal canal = buscarCanal(id);
-        canal.setGrave(canalRequestDto.grave());
-        canal.setMedio(canalRequestDto.medio());
-        canal.setAgudo(canalRequestDto.agudo());
-        canal.setVolume(canalRequestDto.volume());
-        return new CanalResponseDTO(jpaCanalRepository.save(canal));
+        canal.setAgudo(dados.getAgudo());
+        canal.setMedio(dados.getMedio());
+        canal.setGrave(dados.getGrave());
+        canal.setVolume(dados.getVolume());
+        return canalRepository.save(canal);
     }
 
+    @Override
     @Transactional
-    public CanalResponseDTO renomearCanal(Long id, CanalNomeRequestDTO canalNomeRequestDto) {
+    public Canal renomearCanal(Long id, String nome) {
         Canal canal = buscarCanal(id);
-        canal.setNome(canalNomeRequestDto.nome().trim());
-        return new CanalResponseDTO(jpaCanalRepository.save(canal));
+        canal.setNome(nome.trim());
+        return canalRepository.save(canal);
     }
 
-    @Transactional
-    public List<CanalResponseDTO> findCanalByIdSimulador(Long id) {
-        return jpaCanalRepository.findBySimuladorModel_IdSimuladorOrderByIdCanalAsc(id).stream().map(CanalResponseDTO::new).toList();
-    }
-
-    private JpaCanalEntity buscarCanal(Long id) {
-        return jpaCanalRepository.findById(id)
+    private Canal buscarCanal(Long id) {
+        return canalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Canal não encontrado: " + id));
     }
 }

@@ -1,10 +1,11 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
 
-import com.fag.musicalmodel.domain.curso.CursoRequestDTO;
-import com.fag.musicalmodel.domain.curso.CursoResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoResponseDTO;
 import com.fag.musicalmodel.infrastructure.exception.BusinessException;
-import com.fag.musicalmodel.application.service.CursoService;
+import com.fag.musicalmodel.application.usecases.CursoUseCases;
+import com.fag.musicalmodel.util.mappers.CursoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -27,10 +28,10 @@ import java.util.Map;
 @Tag(name = "Curso", description = "Gerenciamento dos cursos disponíveis")
 public class CursoController {
 
-    private final CursoService cursoService;
+    private final CursoUseCases cursoUseCases;
 
-    public CursoController(CursoService cursoService) {
-        this.cursoService = cursoService;
+    public CursoController(CursoUseCases cursoUseCases) {
+        this.cursoUseCases = cursoUseCases;
     }
 
     @GetMapping
@@ -40,7 +41,7 @@ public class CursoController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<CursoResponseDTO>> getAllCurso(){
-        return ResponseEntity.status(HttpStatus.OK).body(cursoService.getAllCursos());
+        return ResponseEntity.status(HttpStatus.OK).body(cursoUseCases.findAll().stream().map(CursoMapper::toResponse).toList());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -55,7 +56,7 @@ public class CursoController {
             @ApiResponse(responseCode = "409", description = "Já existe um curso com este título")
     })
     public ResponseEntity<CursoResponseDTO> addCurso(@Valid @RequestBody CursoRequestDTO cursoRequestDto){
-        return ResponseEntity.status(HttpStatus.CREATED).body(cursoService.saveCurso(cursoRequestDto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(CursoMapper.toResponse(cursoUseCases.saveCurso(CursoMapper.toDomain(cursoRequestDto))));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -70,7 +71,7 @@ public class CursoController {
             @ApiResponse(responseCode = "409", description = "Já existe outro curso com este título")
     })
     public ResponseEntity<CursoResponseDTO> updateCurso(@PathVariable Long idCurso, @Valid @RequestBody CursoRequestDTO cursoRequestDto){
-        return ResponseEntity.status(HttpStatus.OK).body(cursoService.updateCurso(idCurso, cursoRequestDto));
+        return ResponseEntity.status(HttpStatus.OK).body(CursoMapper.toResponse(cursoUseCases.updateCurso(idCurso, CursoMapper.toDomain(cursoRequestDto))));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -89,7 +90,7 @@ public class CursoController {
         if (ativo == null) {
             throw BusinessException.requisicaoInvalida("O campo 'ativo' (true ou false) é obrigatório");
         }
-        return ResponseEntity.ok(cursoService.updateAtivo(idCurso, ativo));
+        return ResponseEntity.ok(CursoMapper.toResponse(cursoUseCases.updateAtivo(idCurso, ativo)));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -103,6 +104,6 @@ public class CursoController {
             @ApiResponse(responseCode = "409", description = "Curso possui matrículas e não pode ser excluído")
     })
     public void deleteCurso(@PathVariable Long idCurso){
-        cursoService.deleteCurso(idCurso);
+        cursoUseCases.deleteById(idCurso);
     }
 }

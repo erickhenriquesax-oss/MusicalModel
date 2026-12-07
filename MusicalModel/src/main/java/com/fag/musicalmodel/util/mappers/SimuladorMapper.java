@@ -2,7 +2,7 @@ package com.fag.musicalmodel.util.mappers;
 
 import com.fag.musicalmodel.adapters.outbound.entities.JpaSimuladorEntity;
 import com.fag.musicalmodel.domain.simulador.Simulador;
-import com.fag.musicalmodel.domain.simulador.SimuladorResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.simulador.SimuladorResponseDTO;
 
 public final class SimuladorMapper {
 

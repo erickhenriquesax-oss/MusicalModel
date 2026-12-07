@@ -1,51 +1,53 @@
 package com.fag.musicalmodel.application.service;
 
-import com.fag.musicalmodel.domain.instrumento.InstrumentoRequestDTO;
-import com.fag.musicalmodel.domain.instrumento.InstrumentoResponseDTO;
-import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
+import com.fag.musicalmodel.application.usecases.InstrumentoUseCases;
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
-import com.fag.musicalmodel.adapters.outbound.repository.JpaInstrumentoRepository;
-import jakarta.transaction.Transactional;
+import com.fag.musicalmodel.domain.instrumento.InstrumentoRepository;
+import com.fag.musicalmodel.infrastructure.exception.ResourceNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
 
 @Service
-public class InstrumentoService {
+public class InstrumentoService implements InstrumentoUseCases {
 
-    private final JpaInstrumentoRepository jpaInstrumentoRepository;
+    private final InstrumentoRepository instrumentoRepository;
 
-    public InstrumentoService(JpaInstrumentoRepository jpaInstrumentoRepository) {
-        this.jpaInstrumentoRepository = jpaInstrumentoRepository;
+    public InstrumentoService(InstrumentoRepository instrumentoRepository) {
+        this.instrumentoRepository = instrumentoRepository;
     }
 
+    @Override
     @Cacheable(value = "instrumentos")
-    @Transactional
-    public List<InstrumentoResponseDTO> getAllInstrumentos(){
-        return jpaInstrumentoRepository.findAll().stream().map(InstrumentoResponseDTO::new).toList();
+    @Transactional(readOnly = true)
+    public List<Instrumento> findAll(){
+        return instrumentoRepository.findAll();
     }
 
-
+    @Override
     @CacheEvict(value = "instrumentos", allEntries = true)
     @Transactional
-    public InstrumentoResponseDTO saveInstrumento(InstrumentoRequestDTO instrumentoRequestDto){
-        Instrumento instrumento = new Instrumento();
-        instrumento.setNome(instrumentoRequestDto.nome().trim().toLowerCase(Locale.ROOT));
-        instrumento.setDescricao(instrumentoRequestDto.descricao());
-
-        return new InstrumentoResponseDTO(jpaInstrumentoRepository.save(instrumento));
+    public Instrumento saveInstrumento(Instrumento instrumento){
+        instrumento.setNome(instrumento.getNome().trim().toLowerCase(Locale.ROOT));
+        return instrumentoRepository.save(instrumento);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Instrumento findById(Long id) {
+        return instrumentoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Instrumento não encontrado: " + id));
+    }
+
+    @Override
     @CacheEvict(value = "instrumentos", allEntries = true)
     @Transactional
     public void deleteInstrumento(Long id){
-        if (!jpaInstrumentoRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Instrumento não encontrado: " + id);
-        }
-        jpaInstrumentoRepository.deleteById(id);
-        jpaInstrumentoRepository.flush();
+        findById(id);
+        instrumentoRepository.deleteById(id);
     }
 }

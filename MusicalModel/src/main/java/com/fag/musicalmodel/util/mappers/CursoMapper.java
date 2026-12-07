@@ -2,8 +2,8 @@ package com.fag.musicalmodel.util.mappers;
 
 import com.fag.musicalmodel.adapters.outbound.entities.JpaCursoEntity;
 import com.fag.musicalmodel.domain.curso.Curso;
-import com.fag.musicalmodel.domain.curso.CursoRequestDTO;
-import com.fag.musicalmodel.domain.curso.CursoResponseDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.curso.CursoResponseDTO;
 import com.fag.musicalmodel.domain.instrumento.Instrumento;
 
 public final class CursoMapper {

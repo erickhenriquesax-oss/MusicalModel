@@ -1,9 +1,10 @@
 package com.fag.musicalmodel.adapters.inbound.controller;
 
-
-import com.fag.musicalmodel.domain.instrumento.InstrumentoRequestDTO;
-import com.fag.musicalmodel.application.service.InstrumentoService;
-import com.fag.musicalmodel.domain.instrumento.InstrumentoResponseDTO;
+import com.fag.musicalmodel.application.usecases.InstrumentoUseCases;
+import com.fag.musicalmodel.domain.instrumento.Instrumento;
+import com.fag.musicalmodel.adapters.inbound.dto.instrumento.InstrumentoRequestDTO;
+import com.fag.musicalmodel.adapters.inbound.dto.instrumento.InstrumentoResponseDTO;
+import com.fag.musicalmodel.util.mappers.InstrumentoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -24,10 +25,10 @@ import java.util.List;
 @Tag(name = "Instrumento", description = "Gerenciamento dos instrumentos musicais")
 public class InstrumentoController {
 
-    private final InstrumentoService instrumentoService;
+    private final InstrumentoUseCases instrumentoUseCases;
 
-    public InstrumentoController(InstrumentoService instrumentoService) {
-        this.instrumentoService = instrumentoService;
+    public InstrumentoController(InstrumentoUseCases instrumentoUseCases) {
+        this.instrumentoUseCases = instrumentoUseCases;
     }
 
     @GetMapping
@@ -37,7 +38,8 @@ public class InstrumentoController {
             @ApiResponse(responseCode = "401", description = "Token ausente, inválido ou expirado")
     })
     public ResponseEntity<List<InstrumentoResponseDTO>> getAllInstrumentos(){
-        return ResponseEntity.status(HttpStatus.OK).body(instrumentoService.getAllInstrumentos());
+        List<InstrumentoResponseDTO> instrumentos = instrumentoUseCases.findAll().stream().map(InstrumentoMapper::toResponse).toList();
+        return ResponseEntity.ok(instrumentos);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -51,7 +53,9 @@ public class InstrumentoController {
             @ApiResponse(responseCode = "409", description = "Já existe um instrumento com este nome ou descrição")
     })
     public ResponseEntity<InstrumentoResponseDTO> saveIntrumento(@Valid @RequestBody InstrumentoRequestDTO instrumentoRequestDto){
-        return ResponseEntity.status(HttpStatus.CREATED).body(instrumentoService.saveInstrumento(instrumentoRequestDto));
+        Instrumento instrumento = InstrumentoMapper.toDomain(instrumentoRequestDto);
+        Instrumento salvo = instrumentoUseCases.saveInstrumento(instrumento);
+        return ResponseEntity.status(HttpStatus.CREATED).body(InstrumentoMapper.toResponse(salvo));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -65,7 +69,7 @@ public class InstrumentoController {
             @ApiResponse(responseCode = "409", description = "Instrumento em uso por cursos ou usuários")
     })
     public ResponseEntity<String> deleteInstrumento(@PathVariable Long id){
-        instrumentoService.deleteInstrumento(id);
+        instrumentoUseCases.deleteInstrumento(id);
         return ResponseEntity.status(HttpStatus.OK).body("Instrumento deletado com sucesso");
     }
 }
