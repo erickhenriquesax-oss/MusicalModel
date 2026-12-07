@@ -1,7 +1,6 @@
 package com.fag.musicalmodel.adapters.outbound.entities;
 
 import com.fag.musicalmodel.domain.tipoUsuario.UserRole;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
