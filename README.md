@@ -25,10 +25,10 @@ Para que a mesa de som funcione com fidelidade, sem latência perceptível e sem
 
 ```mermaid
 flowchart LR
-    Source["Entrada de Áudio / Instrumento\n(AudioSource / Oscillator)"] --> EQ["Equalizador 3 Bandas\n(BiquadFilterNode)"]
-    EQ --> Gain["Volume do Canal\n(GainNode)"]
-    Gain --> Master["Master Bus / Volume Geral\n(GainNode)"]
-    Master --> Out["Saída de Som\n(AudioDestinationNode)"]
+    Source["Entrada de Áudio<br/>Instrumento<br/>(AudioSource / Oscillator)"] --> EQ["Equalizador 3 Bandas<br/>(BiquadFilterNode)"]
+    EQ --> Gain["Volume do Canal<br/>(GainNode)"]
+    Gain --> Master["Master Bus<br/>Volume Geral<br/>(GainNode)"]
+    Master --> Out["Saída de Som<br/>(AudioDestinationNode)"]
 ```
 
 ### Como os Nós de Áudio se conectam com o Modelo de Dados:
@@ -126,13 +126,31 @@ O cache é armazenado no **Redis** (`spring.cache.type=redis`) com expiração d
 O backend segue o padrão de **Arquitetura Hexagonal**: as regras de negócio ficam no centro e não conhecem banco de dados, HTTP nem frameworks. Tudo que é externo se conecta ao núcleo por **portas** (interfaces) e é implementado por **adaptadores**. As dependências sempre apontam para dentro.
 
 ```mermaid
-flowchart LR
-    HTTP["Cliente HTTP"] --> Controller["adapters/inbound\nControllers + DTOs"]
-    Controller --> UseCases["application/usecases\nPortas de entrada"]
-    UseCases --> Service["application/service\nCasos de uso"]
-    Service --> Domain["domain\nModelos + Portas de saída"]
-    Impl["adapters/outbound\nRepositoryImpl + Entidades JPA"] -. implementa .-> Domain
-    Impl --> DB[("PostgreSQL")]
+flowchart TB
+    HTTP(["Cliente HTTP<br/>front-end / Swagger"])
+
+    subgraph ENTRADA["Adaptador de entrada"]
+        Controller["<b>adapters/inbound</b><br/>Controllers REST<br/>DTOs de request e response"]
+    end
+
+    subgraph NUCLEO["Núcleo da aplicação"]
+        UseCases["<b>application/usecases</b><br/>Portas de entrada<br/>(interfaces XUseCases)"]
+        Service["<b>application/service</b><br/>Casos de uso<br/>(XService + Permissao)"]
+        Domain["<b>domain</b><br/>Modelos de negócio<br/>Portas de saída<br/>(interfaces XRepository)"]
+    end
+
+    subgraph SAIDA["Adaptador de saída"]
+        Impl["<b>adapters/outbound</b><br/>XRepositoryImpl<br/>Entidades JPA"]
+    end
+
+    DB[("PostgreSQL")]
+
+    HTTP --> Controller
+    Controller -->|chama| UseCases
+    UseCases -->|implementada por| Service
+    Service -->|usa| Domain
+    Impl -.->|implementa as portas| Domain
+    Impl --> DB
 ```
 
 | Camada | Papel |
