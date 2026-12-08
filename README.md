@@ -24,6 +24,7 @@ Um dos maiores diferenciais técnicos do projeto é a integração entre o backe
 Para que a mesa de som funcione com fidelidade, sem latência perceptível e sem a necessidade de plugins externos, o front-end utiliza a **Web Audio API** nativa do W3C:
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 20}}}%%
 flowchart LR
     Source["Entrada de Áudio<br/>Instrumento<br/>(AudioSource / Oscillator)"] --> EQ["Equalizador 3 Bandas<br/>(BiquadFilterNode)"]
     EQ --> Gain["Volume do Canal<br/>(GainNode)"]
@@ -126,21 +127,22 @@ O cache é armazenado no **Redis** (`spring.cache.type=redis`) com expiração d
 O backend segue o padrão de **Arquitetura Hexagonal**: as regras de negócio ficam no centro e não conhecem banco de dados, HTTP nem frameworks. Tudo que é externo se conecta ao núcleo por **portas** (interfaces) e é implementado por **adaptadores**. As dependências sempre apontam para dentro.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": false, "padding": 20}}}%%
 flowchart TB
-    HTTP(["Cliente HTTP<br/>front-end / Swagger"])
+    HTTP(["Cliente HTTP<br/>front-end ou Swagger"])
 
     subgraph ENTRADA["Adaptador de entrada"]
-        Controller["<b>adapters/inbound</b><br/>Controllers REST<br/>DTOs de request e response"]
+        Controller["adapters/inbound<br/>Controllers REST<br/>DTOs"]
     end
 
     subgraph NUCLEO["Núcleo da aplicação"]
-        UseCases["<b>application/usecases</b><br/>Portas de entrada<br/>(interfaces XUseCases)"]
-        Service["<b>application/service</b><br/>Casos de uso<br/>(XService + Permissao)"]
-        Domain["<b>domain</b><br/>Modelos de negócio<br/>Portas de saída<br/>(interfaces XRepository)"]
+        UseCases["application/usecases<br/>Portas de entrada<br/>XUseCases"]
+        Service["application/service<br/>Casos de uso<br/>XService"]
+        Domain["domain<br/>Modelos de negócio<br/>Portas de saída<br/>XRepository"]
     end
 
     subgraph SAIDA["Adaptador de saída"]
-        Impl["<b>adapters/outbound</b><br/>XRepositoryImpl<br/>Entidades JPA"]
+        Impl["adapters/outbound<br/>XRepositoryImpl<br/>Entidades JPA"]
     end
 
     DB[("PostgreSQL")]
@@ -149,7 +151,7 @@ flowchart TB
     Controller -->|chama| UseCases
     UseCases -->|implementada por| Service
     Service -->|usa| Domain
-    Impl -.->|implementa as portas| Domain
+    Domain -.->|implementada por| Impl
     Impl --> DB
 ```
 
